@@ -1,0 +1,8 @@
+id=zigysk_example
+name=Zigysk Example Module
+version=v1.0.0
+versionCode=1
+author=zigysk
+description=Example Zygisk module written in Zig using zigysk bindings
+
+ZYGISK_API_VERSION=4
