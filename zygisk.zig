@@ -59,6 +59,67 @@ pub const JNINativeMethod = extern struct {
     fn_ptr: ?*anyopaque,
 };
 
+// ─── Logging ─────────────────────────────────────────────────────────────────
+// Zero-allocation logging via stack buffer + __android_log_print.
+// Format string is checked at compile time (comptime fmt).
+
+extern fn __android_log_print(prio: c_int, tag: [*:0]const u8, fmt: [*:0]const u8, ...) c_int;
+
+/// Log priority levels (matches Android LOG_* constants).
+pub const LogPriority = struct {
+    pub const unknown: c_int = 0;
+    pub const @"default": c_int = 1;
+    pub const verbose: c_int = 2;
+    pub const debug: c_int = 3;
+    pub const info: c_int = 4;
+    pub const warn: c_int = 5;
+    pub const @"error": c_int = 6;
+    pub const fatal: c_int = 7;
+};
+
+/// Logging API. Zero heap allocation — uses a 256-byte stack buffer.
+/// Format strings are comptime-checked by std.fmt.
+pub const Log = struct {
+    /// Global tag for all log messages. Change in onLoad via setTag().
+    var tag: [*:0]const u8 = "ZygiskModule";
+
+    /// Set the logcat tag for this module.
+    pub fn setTag(new_tag: [*:0]const u8) void {
+        tag = new_tag;
+    }
+
+    /// Info level (I).
+    pub fn info(comptime fmt: []const u8, args: anytype) void {
+        format(LogPriority.info, fmt, args);
+    }
+
+    /// Warning level (W).
+    pub fn warn(comptime fmt: []const u8, args: anytype) void {
+        format(LogPriority.warn, fmt, args);
+    }
+
+    /// Error level (E).
+    pub fn err(comptime fmt: []const u8, args: anytype) void {
+        format(LogPriority.@"error", fmt, args);
+    }
+
+    /// Debug level (D).
+    pub fn debug(comptime fmt: []const u8, args: anytype) void {
+        format(LogPriority.debug, fmt, args);
+    }
+
+    /// Format and send to logcat. Uses stack buffer, never allocates.
+    fn format(prio: c_int, comptime fmt: []const u8, args: anytype) void {
+        var buf: [256]u8 = undefined;
+        const msg = std.fmt.bufPrintSentinel(&buf, fmt, args, 0) catch {
+            // Message too long for 256 bytes — log truncation notice.
+            _ = __android_log_print(prio, tag, "(message truncated, %d bytes max)", @as(c_int, 256));
+            return;
+        };
+        _ = __android_log_print(prio, tag, "%s", msg.ptr);
+    }
+};
+
 // ─── Zygisk enums ────────────────────────────────────────────────────────────
 
 /// Module options for Api.setOption(). Only call in pre[XXX]Specialize.

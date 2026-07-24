@@ -186,6 +186,29 @@ zygisk.getJavaVM(env)                        // → ?*JavaVM
 zygisk.getJavaVM_global()                    // → ?*JavaVM (saved during onLoad)
 ```
 
+## Logging
+
+Zero-allocation logging via stack buffer (256 bytes). No malloc, no OOM risk.
+Format strings are comptime-checked by the Zig compiler.
+
+```zig
+// Set tag (optional, defaults to "ZygiskModule")
+zygisk.Log.setTag("MyModule");
+
+// Log with Zig-style format specifiers (not C %d/%s)
+zygisk.Log.info("package: {s} uid={d}", .{ name, uid });
+zygisk.Log.warn("unexpected fd: {d}", .{fd});
+zygisk.Log.err("JNI failed: {}", .{err});
+zygisk.Log.debug("hook at 0x{x}", .{addr});   // requires debug build / your own gate
+```
+
+Output in logcat:
+```
+I MyModule: package: com.example.app uid=10149
+W MyModule: unexpected fd: -1
+E MyModule: JNI failed: error.JniGetStringFailed
+```
+
 ## Build Configuration
 
 ```bash
