@@ -43,6 +43,9 @@ Once the deployment is complete, the device will restart.
 adb logcat -s ZigyskTest
 ```
 
+## Development
+Before developing, you should check out the official documentation for [Magisk Modules](https://topjohnwu.github.io/Magisk/guides.html).
+
 
 ## Writing a Module
 
