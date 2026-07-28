@@ -68,7 +68,7 @@ extern fn __android_log_print(prio: c_int, tag: [*:0]const u8, fmt: [*:0]const u
 /// Log priority levels (matches Android LOG_* constants).
 pub const LogPriority = struct {
     pub const unknown: c_int = 0;
-    pub const @"default": c_int = 1;
+    pub const default: c_int = 1;
     pub const verbose: c_int = 2;
     pub const debug: c_int = 3;
     pub const info: c_int = 4;
